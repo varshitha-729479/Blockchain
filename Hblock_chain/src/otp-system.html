@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OTP Verification System</title>
+    <style>
+        :root {
+      --bg: #050208;
+      --surface: rgba(22, 10, 50, 0.96);
+      --surface-soft: rgba(255,255,255,0.05);
+      --text: #eef2ff;
+      --muted: #b0b6ff;
+      --accent: #9b5de5;
+      --accent-strong: #7b2cbf;
+      --border: rgba(255,255,255,0.12);
+      --shadow: 0 28px 70px rgba(0,0,0,0.45);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: radial-gradient(circle at top left, rgba(155,93,229,0.18), transparent 14%),
+                  radial-gradient(circle at bottom right, rgba(37, 9, 81, 0.35), transparent 26%),
+                  linear-gradient(180deg, #050208 0%, #110920 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      color: var(--text);
+    }
+
+    .container {
+      background: var(--surface);
+      border-radius: 26px;
+      box-shadow: var(--shadow);
+      width: 100%;
+      max-width: 520px;
+      overflow: hidden;
+      animation: slideIn 0.55s ease;
+      border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+    }
+
+    @keyframes slideIn {
+      from {
+          transform: translateY(-50px);
+          opacity: 0;
+      }
+      to {
+          transform: translateY(0);
+          opacity: 1;
+      }
+    }
+
+    .header {
+      background: linear-gradient(135deg, #190e38 0%, #3a1a6b 100%);
+      color: white;
+      padding: 34px 30px;
+      text-align: center;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .header h1 {
+      font-size: 32px;
+      margin-bottom: 10px;
+      letter-spacing: 0.02em;
+    }
+
+    .header p {
+      font-size: 14px;
+      opacity: 0.85;
+      color: #d8dcff;
+    }
+
+    .content {
+      padding: 40px 34px;
+    }
+
+    .step {
+      display: none;
+    }
+
+    .step.active {
+      display: block;
+      animation: fadeIn 0.5s ease;
+    }
+
+    @keyframes fadeIn {
+      from {
+          opacity: 0;
+          transform: translateX(20px);
+      }
+      to {
+          opacity: 1;
+          transform: translateX(0);
+      }
+    }
+
+    .form-group {
+      margin-bottom: 22px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 10px;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    input {
+      width: 100%;
+      padding: 15px 16px;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 16px;
+      font-size: 16px;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+      outline: none;
+      background: rgba(255,255,255,0.04);
+      color: var(--text);
+    }
+
+    input:focus {
+      border-color: rgba(155,93,229,0.55);
+      box-shadow: 0 0 0 6px rgba(155,93,229,0.12);
+      transform: translateY(-1px);
+    }
+
+    .otp-input {
+      font-size: 32px;
+      letter-spacing: 8px;
+      text-align: center;
+      font-weight: bold;
+      color: var(--text);
+    }
+
+    button {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 18px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+      margin-bottom: 10px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #6a34ff 0%, #9b5de5 100%);
+      color: white;
+      box-shadow: 0 16px 30px rgba(107, 43, 177, 0.26);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 22px 40px rgba(107, 43, 177, 0.34);
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, #9857e0 0%, #d09cff 100%);
+      color: white;
+      box-shadow: 0 16px 30px rgba(152, 87, 224, 0.24);
+    }
+
+    .btn-success:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 20px 36px rgba(152, 87, 224, 0.32);
+    }
+
+    .btn-secondary {
+      background: rgba(255,255,255,0.08);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: rgba(255,255,255,0.12);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .message {
+      padding: 16px 18px;
+      border-radius: 16px;
+      margin: 20px 0;
+      display: none;
+      animation: slideIn 0.3s ease;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.08);
+      color: var(--text);
+    }
+
+    .message.success {
+      background: rgba(155,93,229,0.15);
+      color: #f4f7ff;
+      border-color: rgba(155,93,229,0.3);
+    }
+
+    .message.error {
+      background: rgba(255,111,145,0.12);
+      color: #ffd9e8;
+      border-color: rgba(255,111,145,0.3);
+    }
+
+    .info-box {
+      background: rgba(255,255,255,0.04);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 20px;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .info-box p {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.8;
+    }
+
+    .info-box strong {
+      color: var(--text);
+    }
+
+    .timer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+      margin: 15px 0;
+    }
+
+    .success-page {
+      text-align: center;
+    }
+
+    .success-icon {
+      width: 84px;
+      height: 84px;
+      background: linear-gradient(135deg, #6a34ff 0%, #9b5de5 100%);
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 40px;
+      margin: 0 auto 20px;
+      animation: scaleIn 0.5s ease;
+    }
+
+    @keyframes scaleIn {
+      from {
+          transform: scale(0);
+      }
+      to {
+          transform: scale(1);
+      }
+    }
+
+    .email-display {
+      background: rgba(255,255,255,0.04);
+      color: var(--text);
+      padding: 16px 18px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.08);
+      margin-top: 18px;
+    }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn-group button {
+            flex: 1;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+
+        .status-badge.online {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+
+        @media (max-width: 480px) {
+            .content {
+                padding: 30px 20px;
+            }
+            
+            .header {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔐 OTP Verification</h1>
+            <p>Secure login with one-time password</p>
+        </div>
+
+        <div class="content">
+            <!-- Step 1: Email Input -->
+            <div id="step1" class="step active">
+                <div class="form-group">
+                    <label>📧 Email Address</label>
+                    <input type="email" id="email" placeholder="Enter your email address" required>
+                </div>
+                <button class="btn-primary" onclick="sendOTP()" id="sendBtn">Send OTP</button>
+                <div style="text-align: center; margin-top: 15px;">
+                    <span class="status-badge online">✅ Server Connected</span>
+                </div>
+            </div>
+
+            <!-- Step 2: OTP Verification -->
+            <div id="step2" class="step">
+                <div class="info-box">
+                    <p>📧 OTP sent to: <strong id="displayEmail"></strong></p>
+                </div>
+                
+                <div class="form-group">
+                    <label>🔢 Enter 6-digit OTP</label>
+                    <input type="text" id="otp" class="otp-input" maxlength="6" 
+                           placeholder="------" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+                </div>
+
+                <div id="timer" class="timer"></div>
+
+                <div class="btn-group">
+                    <button class="btn-primary" onclick="verifyOTP()" id="verifyBtn">Verify OTP</button>
+                    <button class="btn-success" onclick="resendOTP()" id="resendBtn">Resend</button>
+                </div>
+                
+                <button class="btn-secondary" onclick="goBack()">← Back to Email</button>
+            </div>
+
+            <!-- Step 3: Success Page -->
+            <div id="step3" class="step success-page">
+                <div class="success-icon">✓</div>
+                <h2 style="color: #2d3748; margin-bottom: 10px;">Verification Successful!</h2>
+                <p style="color: #718096; margin-bottom: 20px;">You have successfully logged in</p>
+                
+                <div class="email-display" id="successEmail"></div>
+                
+                <button class="btn-secondary" onclick="logout()">Logout</button>
+            </div>
+
+            <!-- Message Display -->
+            <div id="message" class="message"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:5000/api';
+        let timerInterval;
+        let timeLeft = 600; // 10 minutes in seconds
+
+        function showMessage(text, type) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.textContent = text;
+            messageDiv.className = `message ${type}`;
+            messageDiv.style.display = 'block';
+            
+            setTimeout(() => {
+                messageDiv.style.display = 'none';
+            }, 5000);
+        }
+
+        function startTimer(duration) {
+            timeLeft = duration;
+            const timerDisplay = document.getElementById('timer');
+            
+            if (timerInterval) {
+                clearInterval(timerInterval);
+            }
+
+            timerInterval = setInterval(() => {
+                const minutes = Math.floor(timeLeft / 60);
+                const seconds = timeLeft % 60;
+                
+                timerDisplay.innerHTML = `⏱️ OTP expires in: ${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    timerDisplay.innerHTML = '⏱️ OTP expired. Please request a new one.';
+                    document.getElementById('resendBtn').style.display = 'block';
+                }
+                
+                timeLeft--;
+            }, 1000);
+        }
+
+        async function sendOTP() {
+            const email = document.getElementById('email').value;
+            const sendBtn = document.getElementById('sendBtn');
+            
+            if (!email) {
+                showMessage('Please enter your email address', 'error');
+                return;
+            }
+
+            if (!email.match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)) {
+                showMessage('Please enter a valid email address', 'error');
+                return;
+            }
+
+            sendBtn.disabled = true;
+            sendBtn.textContent = 'Sending...';
+
+            try {
+                console.log('Sending OTP to:', email);
+                
+                const response = await fetch(`${API_URL}/send-otp`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ email })
+                });
+
+                const data = await response.json();
+                console.log('Response:', data);
+
+                if (response.ok) {
+                    showMessage('✅ OTP sent successfully! Check your email.', 'success');
+                    document.getElementById('displayEmail').textContent = email;
+                    document.getElementById('step1').classList.remove('active');
+                    document.getElementById('step2').classList.add('active');
+                    document.getElementById('otp').value = '';
+                    startTimer(600); // 10 minutes timer
+                } else {
+                    showMessage(data.error || 'Failed to send OTP', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showMessage('❌ Cannot connect to server. Make sure the backend is running on port 5000', 'error');
+            } finally {
+                sendBtn.disabled = false;
+                sendBtn.textContent = 'Send OTP';
+            }
+        }
+
+        async function verifyOTP() {
+            const otp = document.getElementById('otp').value;
+            const email = document.getElementById('displayEmail').textContent;
+            const verifyBtn = document.getElementById('verifyBtn');
+            
+            if (!otp || otp.length !== 6) {
+                showMessage('Please enter the 6-digit OTP', 'error');
+                return;
+            }
+
+            verifyBtn.disabled = true;
+            verifyBtn.textContent = 'Verifying...';
+
+            try {
+                console.log('Verifying OTP for:', email, 'OTP:', otp);
+                
+                const response = await fetch(`${API_URL}/verify-otp`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ email, otp })
+                });
+
+                const data = await response.json();
+                console.log('Response:', data);
+
+                if (response.ok && data.success) {
+                    showMessage('✅ OTP verified successfully!', 'success');
+                    clearInterval(timerInterval);
+                    
+                    // Store OTP verification status in localStorage
+                    localStorage.setItem('otp_verified', 'true');
+                    localStorage.setItem('otp_verified_timestamp', Date.now().toString());
+                    
+                    showMessage('✅ OTP verified! Redirecting to voting page...', 'success');
+                    
+                    // Redirect to election page with OTP verification flag
+                    setTimeout(() => {
+                        window.location.href = "election.php?otp_verified=true";
+                    }, 1500);
+                } else {
+                    showMessage(data.error || 'Invalid OTP. Please try again.', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showMessage('❌ Server error. Make sure the backend is running.', 'error');
+            } finally {
+                verifyBtn.disabled = false;
+                verifyBtn.textContent = 'Verify OTP';
+            }
+        }
+
+        async function resendOTP() {
+            const email = document.getElementById('displayEmail').textContent;
+            const resendBtn = document.getElementById('resendBtn');
+            
+            resendBtn.disabled = true;
+            resendBtn.textContent = 'Sending...';
+
+            try {
+                console.log('Resending OTP to:', email);
+                
+                const response = await fetch(`${API_URL}/resend-otp`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ email })
+                });
+
+                const data = await response.json();
+                console.log('Response:', data);
+
+                if (response.ok && data.success) {
+                    showMessage('✅ New OTP sent successfully!', 'success');
+                    document.getElementById('otp').value = '';
+                    startTimer(600); // Reset timer
+                } else {
+                    showMessage(data.error || 'Failed to resend OTP', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showMessage('❌ Server error. Make sure the backend is running.', 'error');
+            } finally {
+                resendBtn.disabled = false;
+                resendBtn.textContent = 'Resend';
+            }
+        }
+
+        function goBack() {
+            clearInterval(timerInterval);
+            document.getElementById('step2').classList.remove('active');
+            document.getElementById('step1').classList.add('active');
+            document.getElementById('email').value = '';
+            document.getElementById('message').style.display = 'none';
+        }
+
+        function logout() {
+            document.getElementById('step3').classList.remove('active');
+            document.getElementById('step1').classList.add('active');
+            document.getElementById('email').value = '';
+            document.getElementById('message').style.display = 'none';
+        }
+
+        // Check for OTP verification status on page load
+        window.addEventListener('load', async () => {
+            // Check if OTP was already verified
+            const otpVerified = localStorage.getItem('otp_verified');
+            const otpTimestamp = localStorage.getItem('otp_verified_timestamp');
+            
+            // Check if OTP verification is still valid (less than 30 minutes old)
+            if (otpVerified === 'true' && otpTimestamp && (Date.now() - parseInt(otpTimestamp)) < 30 * 60 * 1000) {
+                // OTP already verified and still valid, redirect to election page
+                window.location.href = "election.php?otp_verified=true";
+                return;
+            }
+            
+            try {
+                const response = await fetch('http://localhost:5000/');
+                if (response.ok) {
+                    console.log('✅ Server connected');
+                }
+            } catch (error) {
+                console.log('❌ Server not connected');
+                showMessage('⚠️ Backend server is not running. Please start it first.', 'error');
+            }
+        });
+    </script>
+</body>
+</html>

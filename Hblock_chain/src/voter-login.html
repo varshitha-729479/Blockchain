@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Voter Login - Election System</title>
+  <style>
+    :root {
+      --bg: #050108;
+      --surface: rgba(18, 10, 45, 0.96);
+      --surface-soft: rgba(255,255,255,0.05);
+      --text: #eef2ff;
+      --muted: #b3b8ff;
+      --accent: #9b5de5;
+      --accent-strong: #7b2cbf;
+      --danger: #fc5ca9;
+      --success: #57f1ff;
+      --border: rgba(255,255,255,0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at top left, rgba(155,93,229,0.18), transparent 18%),
+                  radial-gradient(circle at bottom right, rgba(28, 8, 72, 0.45), transparent 24%),
+                  linear-gradient(180deg, #050108 0%, #120a22 100%);
+      color: var(--text);
+    }
+
+    .railway-time,
+    .election-banner {
+      position: fixed;
+      z-index: 1000;
+      border-radius: 16px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.28);
+    }
+
+    .railway-time {
+      top: 20px;
+      right: 20px;
+      background: rgba(15, 9, 48, 0.94);
+      color: #ffd770;
+      padding: 12px 18px;
+      border: 1px solid rgba(255,255,255,0.12);
+      font-family: 'Courier New', monospace;
+    }
+
+    .election-banner {
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(135deg, rgba(123,44,191,0.95), rgba(155,93,229,0.95));
+      color: white;
+      padding: 12px 22px;
+      min-width: 320px;
+      text-align: center;
+      white-space: nowrap;
+      opacity: 0.98;
+    }
+
+    .election-banner.active {
+      animation: pulse 1.2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: translateX(-50%) scale(1); opacity: 0.98; }
+      50% { transform: translateX(-50%) scale(1.02); opacity: 1; }
+    }
+
+    .container {
+      width: min(100%, 420px);
+      margin: 0 auto;
+      background: rgba(18, 10, 45, 0.96);
+      border: 1px solid var(--border);
+      border-radius: 30px;
+      padding: 38px 32px;
+      box-shadow: 0 40px 100px rgba(0,0,0,0.45);
+      backdrop-filter: blur(16px);
+    }
+
+    h2 {
+      margin: 0 0 24px;
+      color: white;
+      font-size: 28px;
+      text-align: center;
+      letter-spacing: 0.03em;
+    }
+
+    form {
+      display: grid;
+      gap: 18px;
+    }
+
+    #messageBox {
+      display: grid;
+      gap: 14px;
+    }
+
+    input,
+    button {
+      width: 100%;
+      padding: 16px 18px;
+      border-radius: 18px;
+      font-size: 15px;
+      transition: all 0.25s ease;
+    }
+
+    input {
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.04);
+      color: var(--text);
+      outline: none;
+    }
+
+    input::placeholder {
+      color: rgba(235,235,255,0.62);
+    }
+
+    input:focus {
+      border-color: rgba(155,93,229,0.55);
+      box-shadow: 0 0 0 8px rgba(155,93,229,0.08);
+      transform: translateY(-1px);
+    }
+
+    button {
+      border: none;
+      background: linear-gradient(135deg, #7b2cbf 0%, #9b5de5 100%);
+      color: white;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 16px 36px rgba(123,44,191,0.24);
+    }
+
+    button:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 20px 44px rgba(123,44,191,0.28);
+      background: linear-gradient(135deg, #9b5de5 0%, #7b2cbf 100%);
+    }
+
+    button:disabled {
+      background: rgba(255,255,255,0.08);
+      color: #7b2cbf;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .warning-box,
+    .success-box {
+      border-radius: 16px;
+      padding: 16px 18px;
+      font-size: 13px;
+      line-height: 1.5;
+      border-left: 4px solid;
+      box-shadow: 0 14px 30px rgba(0,0,0,0.18);
+    }
+
+    .warning-box {
+      background: rgba(252, 92, 169, 0.14);
+      border-color: rgba(252, 92, 169, 0.9);
+      color: #ffd9e8;
+    }
+
+    .success-box {
+      background: rgba(87, 241, 255, 0.12);
+      border-color: rgba(87, 241, 255, 0.95);
+      color: #e8f9ff;
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        margin: 100px auto 0;
+        padding: 32px 24px;
+      }
+
+      .election-banner {
+        min-width: auto;
+        width: calc(100% - 48px);
+      }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Railway Time Display -->
+<div class="railway-time" id="railwayTime">
+  Loading time...
+</div>
+
+
+<div class="container">
+  <h2>Voter Login</h2>
+
+  <div id="messageBox"></div>
+
+  <form action="backend/login.php" method="POST" id="loginForm">
+    <input type="text" name="aadhar" placeholder="Aadhar Number" required>
+    <input type="text" name="Person_name" placeholder="Enter name as in Aadhar" required>
+    <input type="password" name="password" placeholder="Password" required>
+    
+    <button type="submit" id="loginBtn">Checking...</button>
+  </form>
+</div>
+
+<script>
+// Function to check if current time is between 9:00 AM and 10:00 AM IST
+function isElectionTime() {
+  // Get current time in IST (UTC+5:30)
+  const now = new Date();
+  const utcTime = now.getTime() + (now.getTimezoneOffset() * 60000);
+  const istTime = new Date(utcTime + (5.5 * 3600000));
+
+  const start = new Date(istTime);
+  start.setHours(22, 52, 0, 0);
+
+  const end = new Date(istTime);
+  end.setHours(23, 0, 0, 0);
+
+  return istTime >= start && istTime < end;
+}
+
+// Function to format time as Railway Time (IST)
+function getRailwayTime() {
+  const now = new Date();
+  const utcTime = now.getTime() + (now.getTimezoneOffset() * 60000);
+  const istTime = new Date(utcTime + (5.5 * 3600000));
+  
+  const year = istTime.getFullYear();
+  const month = String(istTime.getMonth() + 1).padStart(2, '0');
+  const day = String(istTime.getDate()).padStart(2, '0');
+  const hours = String(istTime.getHours()).padStart(2, '0');
+  const minutes = String(istTime.getMinutes()).padStart(2, '0');
+  const seconds = String(istTime.getSeconds()).padStart(2, '0');
+  
+  return `${day}-${month}-${year} ${hours}:${minutes}:${seconds}`;
+}
+
+// Function to get formatted time (12-hour format)
+function getFormattedTime() {
+  const now = new Date();
+  const utcTime = now.getTime() + (now.getTimezoneOffset() * 60000);
+  const istTime = new Date(utcTime + (5.5 * 3600000));
+  
+  let hours = istTime.getHours();
+  const minutes = String(istTime.getMinutes()).padStart(2, '0');
+  const seconds = String(istTime.getSeconds()).padStart(2, '0');
+  const ampm = hours >= 12 ? 'PM' : 'AM';
+  
+  hours = hours % 12;
+  hours = hours ? hours : 12; // Convert 0 to 12
+  
+  return `${String(hours).padStart(2, '0')}:${minutes}:${seconds} ${ampm}`;
+}
+
+// Function to update all displays
+function updateDisplay() {
+  const railwayTime = getRailwayTime();
+  const currentTime = getFormattedTime();
+  const electionActive = isElectionTime();
+  
+  // Update railway time display
+  const railwayTimeElement = document.getElementById('railwayTime');
+  if (railwayTimeElement) {
+    railwayTimeElement.innerHTML = ` ${railwayTime}`;
+  }
+  
+  // Update election banner
+  /*const banner = document.getElementById('electionBanner');
+  if (banner) {
+    const status = electionActive ? 'ACTIVE' : 'CLOSED';
+    banner.innerHTML = `Election Timing: 9:00-10:00 AM | Current Time: ${currentTime} | Status: ${status}`;
+    
+    if (electionActive) {
+      banner.classList.add('active');
+    } else {
+      banner.classList.remove('active');
+    }
+  }*/
+  
+  // Update login button
+  const loginBtn = document.getElementById('loginBtn');
+  const messageBox = document.getElementById('messageBox');
+  
+  if (loginBtn) {
+    if (electionActive) {
+      loginBtn.disabled = false;
+      loginBtn.textContent = 'Login to Vote';
+      loginBtn.style.background = 'green';
+      
+      // Show success message
+      if (messageBox) {
+        messageBox.innerHTML = '<div class="success-box"><strong>Voting is ACTIVE!</strong><br>Election timing: 22:52 PM- 23:00 PM IST</div>';
+      }
+    } else {
+      loginBtn.disabled = true;
+      loginBtn.textContent = 'Voting Closed';
+      loginBtn.style.background = '#ccc';
+      
+      // Show warning message
+      if (messageBox) {
+        messageBox.innerHTML = `<div class="warning-box">
+          <strong>Voting is CLOSED!</strong><br>
+          Election timing: 22:52 PM - 23:00 PM IST Only<br>
+          Current Time: ${currentTime}<br>
+          Please visit during election hours.
+        </div>`;
+      }
+    }
+  }
+}
+
+// Prevent form submission if voting is closed
+document.getElementById('loginForm').addEventListener('submit', function(e) {
+  if (!isElectionTime()) {
+    e.preventDefault();
+    alert('Voting is only allowed between 22:52 PM and 23:00 PM IST!\n\nPlease visit during election hours.');
+  }
+});
+
+// Update display every second
+setInterval(updateDisplay, 1000);
+
+// Initial update
+updateDisplay();
+</script>
+
+</body>
+</html>

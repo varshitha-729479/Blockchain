@@ -1,0 +1,112 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Voter Registration</title>
+  <style>
+    :root {
+      --bg: #07070d;
+      --surface: rgba(20, 10, 45, 0.95);
+      --muted: #b1b6f6;
+      --text: #eef2ff;
+      --accent: #9b5de5;
+      --accent-strong: #6a34ff;
+      --border: rgba(255,255,255,0.1);
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: radial-gradient(circle at top left, rgba(155,93,229,0.18), transparent 18%),
+                  linear-gradient(180deg, #050208 0%, #10081e 100%);
+      min-height: 100vh;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .container {
+      width: 420px;
+      max-width: 100%;
+      margin: 50px auto;
+      background: var(--surface);
+      padding: 32px;
+      border-radius: 24px;
+      box-shadow: 0 28px 70px rgba(0,0,0,0.44);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+    }
+
+    h2 {
+      text-align: center;
+      color: var(--accent);
+      margin-bottom: 22px;
+      font-size: 28px;
+      letter-spacing: 0.02em;
+    }
+
+    input, select, button {
+      width: 100%;
+      padding: 14px 16px;
+      margin: 10px 0;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.04);
+      color: var(--text);
+      font-size: 15px;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: rgba(155,93,229,0.55);
+      box-shadow: 0 0 0 6px rgba(155,93,229,0.12);
+      transform: translateY(-1px);
+    }
+
+    button {
+      background: linear-gradient(135deg, #6a34ff 0%, #9b5de5 100%);
+      color: white;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 16px 30px rgba(107, 43, 177, 0.28);
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 20px 38px rgba(107, 43, 177, 0.34);
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h2>Voter Registration</h2>
+
+  <!-- FIXED FORM ACTION -->
+  <form action="backend/register.php" method="POST">
+    <input type="text" name="name" placeholder="Full Name" required>
+    <input type="date" name="dob" required>
+    <input type="text" name="aadhar" placeholder="Aadhar (12 digits)" 
+           pattern="[0-9]{12}" required>
+    <select name="state" required>
+      <option value="">Select State</option>
+      <option>Andhra Pradesh</option>
+      <option>Telangana</option>
+      <option>Tamil Nadu</option>
+      <option>Karnataka</option>
+      <option>Maharashtra</option>
+    </select>
+    <input type="text" name="phone" placeholder="Phone (10 digits)"
+           pattern="[0-9]{10}" required>
+    <input type="password" name="password" placeholder="Password" required>
+    <button type="submit">Register</button>
+  </form>
+
+  <p>Already registered? <a href="voter-login.html">Login</a></p>
+</div>
+
+</body>
+</html>
